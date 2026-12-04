@@ -1,0 +1,14 @@
+# everything the code needs, one environment, python 3.10-3.12. install with bash experiment/scripts/setup_envs.sh
+# (makes experiment/.venv-main), or by hand: pip install -r requirements.txt && pip install -e experiment
+--extra-index-url https://download.pytorch.org/whl/cu121
+torch==2.5.1
+transformers==4.48.3                    # the version that saved the released PLUS summarizer
+accelerate==1.3.0
+safetensors==0.8.0
+huggingface_hub==0.27.1
+numpy==1.26.4
+scikit-learn==1.6.1
+tomli==2.2.1; python_version < "3.11"     # config reader on python 3.10
+gdown==6.1.0                                # scripts/download_assets.sh (PLUS release files on google drive)
+pyarrow==24.0.0                             # scripts/newdata_prep.py (multipref / openai parquet files)
+vllm==0.7.3; sys_platform == "linux"    # teacher and PLUS summary generation on the GPU; pins torch 2.5.1

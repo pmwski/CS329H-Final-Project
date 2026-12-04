@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "prism-pairwise"
+version = "0.1.0"
+description = "PRISM teacher (Qwen 3B + 14B reading user history) distilled into a history-free 0.5B reward model, vs. PLUS."
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.24", "scikit-learn>=1.3", "tomli>=2.0; python_version < '3.11'"]
+
+[project.scripts]
+prism-pairwise = "prism_pairwise.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

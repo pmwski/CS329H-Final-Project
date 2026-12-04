@@ -1,0 +1,122 @@
+# Experiment configuration. Paths are relative to `workspace` (resolved relative to this file).
+# Changing anything under [benchmark] changes the frozen target list; changing [proposed] or the
+# prompt files after `proposed fit` is refused for test-split runs (the scorer lock records hashes).
+
+run_name = "prism-pairwise-v1"
+
+[paths]
+workspace = "../.."                     # the cs329h-prism-* acquisition workspace
+raw_prism = "data/prism/raw"
+plus_data = "data/prism/plus"
+plus_summarizer = "weights/plus/prism_summarizer/eps0ppo_0602_v0_actor"
+plus_code = "code/plus"
+runs = "runs"
+prompts = "experiment/prompts"
+
+[pins]
+prism_dataset = "HannahRoseKirk/prism-alignment"
+prism_revision = "18ab5cfb37456f4ec8cbc00212ce54cf7b1239f6"
+plus_train_sha256 = "99b2c2a1e73daf93bebda69e452dfc0e25d6eff5fedae39c23e2de549ecba788"
+plus_test_sha256 = "aea201fa3035f5054e354ef95b15fbcf33d1ee078c80478174c145506896b9dd"
+plus_summarizer_zip_sha256 = "70fa3f542e50dbc0838c4b4458600d9675a20495afa61d464c86a7e4c1ca6996"
+plus_summarizer_shard_sha256 = { "model-00001-of-00002.safetensors" = "635cec6eeb37aab2869fef3b8a6bcf32a977913d5aff135c534d26630d474f12", "model-00002-of-00002.safetensors" = "0fd27473b021568286c58c045df955bf55f4f0043d59b70dde3254280a4d3e5a" }
+plus_commit = "0f99332fe66b8dea9b0b08ad20ca2562ffcf06e5"
+qwen_3b = "Qwen/Qwen2.5-3B-Instruct"
+qwen_3b_revision = "aa8e72537993ba99e69dfaafa59ed015b17504d1"
+qwen_05b = "Qwen/Qwen2.5-0.5B-Instruct"
+qwen_05b_revision = "7ae557604adf67be50417f59c2c2f167def9a775"
+qwen_7b = "Qwen/Qwen2.5-7B-Instruct"                 # v2 judge candidates (gate comparison)
+qwen_7b_revision = "a09a35458c702b33eeacc393d103063234e8bc28"
+qwen_14b = "Qwen/Qwen2.5-14B-Instruct"
+qwen_14b_revision = "cf98f3b3bbb457ad9e2bb7baf9a0125b6b88caa8"
+
+[benchmark]
+seed = 329                              # all sampling below derives from this seed
+ab_seed = 9137                          # A/B permutation seed (independent of the winner)
+holdout_users_requested = 308           # secondary split; capped by availability (283 expected)
+secondary_max_history = 3               # "up to three earlier eligible memories"
+validation_user_fraction = 0.15         # users contributing one held-out validation conversation
+duplicate_target_context = "seeded"     # which PLUS record supplies the context of a repeated target: "seeded" | "first"
+max_train_users = 0                     # 0 = all training users (cost control; seeded user sample)
+max_train_instances_per_user = 0        # 0 = no cap (seeded per-user sample)
+answer_leak_min_chars = 40              # text-containment leak check threshold
+
+[proposed]
+model = "qwen_3b"
+dtype = "bfloat16"
+device = "cuda"
+attn_implementation = "sdpa"
+generation_backend = "vllm"             # "hf" or "vllm" (vLLM: Linux only). Part of the locked identity: pick once.
+vllm_gpu_memory_utilization = 0.80      # leaves room to load the same model with HF for the embedding step
+vllm_chunk = 2048                       # prompts per vLLM call; each chunk is cached (preemption loses at most one)
+vllm_max_model_len = 16384
+gen_batch_size = 4                      # HF backend only
+embed_batch_size = 2
+max_new_tokens_rank = 64
+max_new_tokens_evidence = 700
+rank_retry_on_parse_failure = true
+end_marker = "\n\n[END OF EVIDENCE]"
+max_embed_tokens = 7168
+system_prompt = "You are a careful analyst of individual users' preferences between AI assistant answers."
+# Per-field caps (tokens) inside Qwen prompts; longer texts keep head and tail with an omission marker.
+cap_prompt_tokens = 1500
+cap_answer_tokens = 900
+cap_memory_prompt_tokens = 600
+cap_memory_answer_tokens = 450
+cap_notes_tokens = 900
+
+[proposed_v2]
+# Revision after the v1 memory diagnostic: one Qwen call per memory, verdict read as next-token probabilities,
+# stacked with the locked no-history logit. Ranking, caps, system prompt and model come from [proposed].
+# Chosen on the answer-key gate (training validation fold, 341 targets; correct on key / flipped key):
+#   pairwise 3B 0.689/0.639 | single 3B 0.780/0.751 | pairwise 7B 0.704/0.666 | single 7B 0.935/0.897 | pairwise 14B 0.974/0.947
+# Only pairwise 14B clears 0.90 on both. The brief's Qwen2.5-3B is kept for ranking and the base embedding.
+verdict_mode = "pairwise"               # one call per memory, both current answers shown as A/B
+verdict_model = "qwen_14b"              # judge for the verdict step; ranking and the base model stay on [proposed].model
+max_new_tokens_reasoning = 160
+oof_folds = 5                          # user-grouped folds for out-of-fold base logits on training rows
+stack_C_grid = [0.001, 0.01, 0.1, 1.0, 10.0, 100.0]
+bootstrap_refits = 200
+gate_min_verdict_accuracy = 0.90        # answer-key test on the training validation fold, before any test-split run
+vllm_gpu_memory_utilization = 0.40      # shares the H200 with the baseline jobs
+vllm_chunk = 4096
+
+[scorer]
+C_grid = [0.0001, 0.0003, 0.001, 0.003, 0.01, 0.03, 0.1, 0.3, 1.0, 3.0, 10.0]
+selection_metric = "log_loss"           # on the conversation-grouped validation fold
+rms_scale = true                        # divide features by training RMS (no centering, keeps swap antisymmetry)
+max_iter = 5000
+bootstrap_refits = 200                  # per-pair scorer-fit uncertainty (training users resampled)
+bootstrap_seed = 4242
+
+[plus]
+summarizer_prompt_max_len = 16384       # authors' --prompt_max_len
+summary_max_new_tokens_train = 256      # README train_ppo --generate_max_len
+summary_max_new_tokens_eval = 1024      # README eval_ppo --generate_max_len
+summary_temperature = 1.0               # eval_ppo default (do_sample=True)
+summary_top_p = 1.0
+summary_repetition_penalty = 1.05       # inherited from the checkpoint's generation_config (top_k=None is passed)
+summary_batch_size = 4                  # HF backend only
+summary_backend = "vllm"                # "vllm" (Linux; one fixed seed per target) or "hf"
+summary_vllm_gpu_memory_utilization = 0.85   # GPU otherwise idle for the PLUS-14B run (0.40 while sharing with v2)
+summary_seed = 42                       # authors' setup_distributed seed
+rm_model = "qwen_05b"
+rm_learning_rate = 9e-6                 # PLUS Table 13 (RM) / README --critic_learning_rate
+rm_batch_size = 256                     # PLUS Table 13
+rm_micro_batch_size = 1                 # authors' train_reward_model uses batch size 1
+rm_epochs = 1
+rm_adam_betas = [0.9, 0.95]
+rm_weight_decay = 0.0                   # --reward_l2 default
+rm_warmup_ratio = 0.03
+rm_max_len = 8192                       # authors hardcode 16384; capped for an 8 GB GPU (truncations are counted)
+rm_gradient_checkpointing = true
+seed = 42
+
+[evaluate]
+bootstrap_samples = 5000
+bootstrap_seed = 20260
+tie_rule = "A"                          # exact ties -> A (A/B assignment is a seeded, label-independent permutation)
+methods = ["proposed_v2", "proposed_empty", "plus", "plus_empty"]
+# with-history vs without-history comparisons reported for each method (same pairs, same bootstrap)
+history_pairs = [["proposed_v2", "proposed_empty"], ["plus", "plus_empty"]]
+reference_method = "proposed_v2"

@@ -1,0 +1,7 @@
+runs/
+data/
+weights/
+sources/
+.venv*/
+__pycache__/
+*.pyc

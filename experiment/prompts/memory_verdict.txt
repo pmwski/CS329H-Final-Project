@@ -1,0 +1,29 @@
+A specific user earlier compared two AI assistant answers and chose one. Now the same user is choosing between two new answers, A and B. Decide whether the earlier choice tells us which new answer this user prefers.
+
+## Earlier request
+{memory_prompt}
+
+## Answer the user CHOSE earlier
+{memory_chosen}
+
+## Answer the user REJECTED earlier
+{memory_rejected}
+
+## Current request (it may include earlier turns of the same conversation)
+{prompt}
+
+## Answer A (current)
+{answer_a}
+
+## Answer B (current)
+{answer_b}
+
+## Instructions
+1. In one sentence, state what distinguished the earlier chosen answer from the earlier rejected answer (for example length, directness, detail, tone, formatting, refusing or hedging, or the position taken).
+2. In one sentence, state whether the same difference separates Answer A and Answer B now, and which of A or B has the property the user preferred. If the difference does not apply to the current answers, say so.
+Finish with a last line in exactly this form, naming the current answer that shares the property the user chose earlier:
+Verdict: A
+or
+Verdict: B
+or
+Verdict: neither

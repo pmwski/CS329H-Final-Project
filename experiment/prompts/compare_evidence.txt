@@ -1,0 +1,24 @@
+A specific user is choosing between two AI assistant answers to the current prompt. Your notes will be used to predict which answer this user chooses.
+
+## Current prompt (it may include earlier turns of the same conversation)
+{prompt}
+
+## Answer A
+{answer_a}
+
+## Answer B
+{answer_b}
+
+## Past comparisons by this user (most relevant first)
+{memories}
+
+## Instructions
+Read the current prompt and both answers. For each ranked historical comparison, first identify any difference between what the user explicitly requested then and now. Next, identify what distinguished the answer they chose from the one they rejected. Does that distinction also occur between the current answers? Give the memory ID, a short description of the transferable evidence, and whether it supports A, B, or neither. If several features changed together, say what remains ambiguous. Say so when the evidence is ambiguous or when past comparisons conflict.
+
+For example, choosing a one-line answer to "just give me the command" gives little evidence that the same user wants a one-line answer to "explain why this command failed."
+
+Write exactly one line for each past comparison, in this order: {id_order}. Use this format for every line:
+<ID> | request then vs now: ... | chosen vs rejected then: ... | A vs B now: ... | transferable evidence: ... | supports: A, B, or neither | ambiguity: ...
+
+Then finish with one line that also assesses A and B against the current request itself:
+Overall: ...

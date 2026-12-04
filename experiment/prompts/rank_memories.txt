@@ -1,0 +1,18 @@
+A specific user is choosing between two AI assistant answers to the current prompt. Below are earlier comparisons made by the same user: in each, the user saw two answers to an earlier prompt and chose one.
+
+## Current prompt (it may include earlier turns of the same conversation)
+{prompt}
+
+## Answer A
+{answer_a}
+
+## Answer B
+{answer_b}
+
+## Past comparisons by this user
+{memories}
+
+## Task
+Order the past comparison IDs by how much each past choice could inform which of the current answers this user will choose, most informative first. Consider whether the earlier request resembles the current one and whether the difference between the earlier chosen and rejected answers resembles the difference between A and B. Include every ID exactly once.
+
+Respond with only the IDs separated by commas, for example: {example_ids}
