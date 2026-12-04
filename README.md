@@ -31,7 +31,7 @@ experiment/scripts/                    student distillation, other datasets, tim
 experiment/scripts/analysis/           paired comparisons, best-of-4
 runs/prism-pairwise-v1/                trained weights (below); every output is written here
 
-## Trained weights: PASTE_LINK_HERE (download into `runs/prism-pairwise-v1/`)
+## Trained weights: (https://drive.google.com/drive/folders/1w-pnLEGYNjlAGSpzr88BGS-RV3TklLuR?usp=sharing) (download into `runs/prism-pairwise-v1/`)
 - `proposed/distill/soft/best.pt`: student
 - `plus/rm/`: PLUS reward model
 - `proposed/{empty,v2}/`: locked teacher weights (base score, combining)
@@ -39,7 +39,7 @@ runs/prism-pairwise-v1/                trained weights (below); every output is 
 
 With these you can skip training and run only the predict/evaluate steps.
 
-## Paper results â†’ commands
+## Paper results to commands
 | result | commands (in order) |
 |---|---|
 | PRISM benchmark | `prism-pairwise build-benchmark` |
