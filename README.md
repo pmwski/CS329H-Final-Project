@@ -1,4 +1,4 @@
-# Distilling a history-reading teacher into a history-free 0.5B reward model (PRISM)
+﻿# Distilling a history-reading teacher into a history-free 0.5B reward model (PRISM)
 
 Teacher: Qwen2.5-3B history-free base score + Qwen2.5-14B verdicts on the user's past choices, combined by logistic
 regression. Student: history-free Qwen2.5-0.5B distilled from it. Baseline: PLUS.
@@ -31,7 +31,7 @@ experiment/scripts/                    student distillation, other datasets, tim
 experiment/scripts/analysis/           paired comparisons, best-of-4
 runs/prism-pairwise-v1/                trained weights (below); every output is written here
 
-## Trained weights (22 GB, not in the git repo; put them under `runs/prism-pairwise-v1/`)
+## Trained weights: PASTE_LINK_HERE (download into `runs/prism-pairwise-v1/`)
 - `proposed/distill/soft/best.pt`: student
 - `plus/rm/`: PLUS reward model
 - `proposed/{empty,v2}/`: locked teacher weights (base score, combining)
@@ -39,14 +39,14 @@ runs/prism-pairwise-v1/                trained weights (below); every output is 
 
 With these you can skip training and run only the predict/evaluate steps.
 
-## Paper results → commands
+## Paper results â†’ commands
 | result | commands (in order) |
 |---|---|
 | PRISM benchmark | `prism-pairwise build-benchmark` |
 | Table 1 teacher, PRISM | `proposed-run --split <s>` / `proposed-fit` / `proposed-predict` (all `--history empty`), `v2-run --split train`, `v2-diagnose`, `v2-fit`, `v2-run --split primary_test` (and `secondary_test`), `v2-predict`, `evaluate --split <test split>` |
 | Table 1 PLUS, PRISM | `prism-pairwise plus summarize`, `train-rm`, `predict` |
 | Table 1 student, PRISM | `scripts/prism_distill.py teacher`, `train`, `predict`, `evaluate` |
-| Table 1 other datasets | `newdata_prep.py`, `newdata_labels.py`, `pref_rm.py`, `teacher_zeroshot.py`, `newdata_eval.py`, `analysis/zeroshot_student_vs_plus.py`, `analysis/zeroshot_teacher_paired.py` (Arena Δ) |
+| Table 1 other datasets | `newdata_prep.py`, `newdata_labels.py`, `pref_rm.py`, `teacher_zeroshot.py`, `newdata_eval.py`, `analysis/zeroshot_student_vs_plus.py`, `analysis/zeroshot_teacher_paired.py` (Arena Î”) |
 | Table 2 | `plus_timing.py` |
 | Tables 3-4 | `analysis/prism_best_of_4.py`, `analysis/prism_best_of_4_timing.py` |
 
